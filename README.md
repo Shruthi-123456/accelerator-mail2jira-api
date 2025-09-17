@@ -1,0 +1,1 @@
+# accelerator-mail2jira-api
