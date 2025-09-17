@@ -1,0 +1,9 @@
+%dw 2.0
+
+type auto_6be71d61_238d_4ded_b3c9_6ce7333efd8e_Output_Attributes = {|
+  statusCode: Number, 
+  headers: { _?: String }, 
+  reasonPhrase: String
+|} {"typeAlias": "HttpResponseAttributes",
+"typeId": "com.mulesoft.connectivity.jiraconnector.rest.commons.api.operation.HttpResponseAttributes"}
+

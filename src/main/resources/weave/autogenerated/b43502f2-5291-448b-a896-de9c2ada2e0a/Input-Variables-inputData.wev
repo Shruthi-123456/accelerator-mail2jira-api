@@ -1,0 +1,7 @@
+%dw 2.0
+
+type auto_b43502f2_5291_448b_a896_de9c2ada2e0a_Input_Variables_inputData = {|
+  body: String, 
+  attachments: { _?: Binary }
+|} {"typeId": "org.mule.extension.email.api.StoredEmailContent"}
+

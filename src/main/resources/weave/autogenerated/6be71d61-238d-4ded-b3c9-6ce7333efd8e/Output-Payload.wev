@@ -1,0 +1,23 @@
+%dw 2.0
+
+type auto_6be71d61_238d_4ded_b3c9_6ce7333efd8e_Output_Payload = {|
+  fields: {|
+    assignee: {| id: String |}, 
+    summary: Null, 
+    description: {|
+      content: Array<{|        content: Array<{|          text: Null,           "type": String        |}>, 
+        "type": String
+      |}>, 
+      "type": String, 
+      version: Number
+    |}, 
+    issuetype: {|
+      name: String, 
+      id: String
+    |}, 
+    project: {| key: String |}, 
+    reporter: {| id: String |}
+  |}, 
+  update: {|  |}
+|}
+

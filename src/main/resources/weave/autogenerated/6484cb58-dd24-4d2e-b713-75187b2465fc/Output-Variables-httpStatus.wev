@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_6484cb58_dd24_4d2e_b713_75187b2465fc_Output_Variables_httpStatus = Null
+

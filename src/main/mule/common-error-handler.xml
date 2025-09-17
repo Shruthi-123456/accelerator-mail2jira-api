@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<error-handler name="Error_Handler" doc:id="fe4a3f48-8b28-48e2-9ef2-aaf6e0f8a2b4" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="69b8390b-787d-4869-b99a-295254d8177a" type="EMAIL:ACCESSING_FOLDER, EMAIL:CONNECTIVITY, EMAIL:EMAIL_NOT_FOUND, EMAIL:RETRY_EXHAUSTED">
+			<ee:transform doc:name="Build Error Response" doc:id="0c3fbfb2-0592-4b11-9935-b82a299dc82f" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable resource="dwl/error-response.dwl" variableName="errorMsg" />
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="flow ref to common-error-response" doc:id="d4f606be-b2c3-4928-8889-8188fd16fd07" name="common-error-response" />
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="9fe14d1e-0fa6-4a7a-aff9-14f20b7c0145" type="JIRA:BAD_REQUEST, JIRA:CLIENT_ERROR, JIRA:CONNECTIVITY, JIRA:INTERNAL_SERVER_ERROR, JIRA:NOT_ACCEPTABLE, JIRA:NOT_FOUND, JIRA:RETRY_EXHAUSTED, JIRA:SERVER_ERROR, JIRA:SERVICE_UNAVAILABLE, JIRA:TIMEOUT, JIRA:TOO_MANY_REQUESTS, JIRA:UNAUTHORIZED, JIRA:UNSUPPORTED_MEDIA_TYPE">
+			<ee:transform doc:name="Build Error Response" doc:id="165568da-b620-454a-9da7-f474aa00b96a" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable resource="dwl/error-response.dwl" variableName="errorMsg" />
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="flow ref to common-error-response" doc:id="4e2922db-4b64-4188-92a7-af5b30cbbaf8" name="common-error-response" />
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="c9ec7b4b-1cbc-4207-be6c-21a666fb7a7a" type="ANY">
+			<ee:transform doc:name="Build Error Response" doc:id="b1d1a04c-8cfb-48fb-a75f-fc9405aff947">
+				<ee:message />
+				<ee:variables>
+					<ee:set-variable resource="dwl/error-response.dwl" variableName="errorMsg" />
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="flow ref to common-error-response" doc:id="56b23f29-e0f2-4b61-b2da-34dbecb91706" name="common-error-response" />
+		</on-error-propagate>
+	</error-handler>
+	<sub-flow name="common-error-response" doc:id="6484cb58-dd24-4d2e-b713-75187b2465fc" >
+		<set-variable value="#[vars.errorMsg.errorCode]" doc:name="httpStatus" doc:id="59d5a731-4217-4ff3-8df4-c5b4d4c31081" variableName="httpStatus" />
+		<ee:transform doc:name="Build Error Response" doc:id="6c62a5b9-4165-4e71-a581-dafd3e93a320" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+vars.errorMsg]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="ERROR" doc:name="error-log" doc:id="bbf6035c-2798-4ba8-a7c9-eb054ae056ae" message="#[payload]"/>
+	</sub-flow>
+</mule>

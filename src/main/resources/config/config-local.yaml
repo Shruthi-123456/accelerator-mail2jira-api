@@ -1,0 +1,26 @@
+# API Configurations
+
+mail2jira-api:
+ email:
+  host: "imap.gmail.com"
+  port: "993"
+  user: "t92613319@gmail.com"
+  password: "tcsp mlsa rfgq iqsw"
+  
+ jira:
+  username: "shruthi.enugu@inheritcloud.com"
+  token: "ATATT3xFfGF0rIFHC65DH3Cod3k_DSZ4w4V4eQstD2Ouk1pOE2rmdsk5eMmAmJkTgwkP5rIaZn-4tb6rtFH7WKg2GmwheQhMGRVTr9ifzHY8l29mvPSoQ4xrmizWE9w33XPLbeQW9_-OkcUciu_IDqKeN_LIvBkQUy-LCAettcxp0eWbLCQB4ig=174EBAC7"
+  baseuri: "https://inheritcloud-team.atlassian.net/"
+  reporter:
+   id: "712020:f86e1721-9a85-4231-9ff3-cdbacf9d8965"
+  assignee:
+   id: "712020:f86e1721-9a85-4231-9ff3-cdbacf9d8965"
+  projectkey: "KAN"
+  issuetype:
+   name: "Task"
+   id: "10003"
+  
+retry:
+  delayMillisecs: "3000"
+  numRetries: "3"
+

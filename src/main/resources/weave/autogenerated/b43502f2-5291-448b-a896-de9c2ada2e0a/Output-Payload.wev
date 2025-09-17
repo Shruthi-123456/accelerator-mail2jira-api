@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_b43502f2_5291_448b_a896_de9c2ada2e0a_Output_Payload = Array<{  thumbnail?: String,   filename?: String,   size?: Number,   author?: {|    accountId?: String,     emailAddress?: String,     avatarUrls?: {|      "48x48"?: String,       "24x24"?: String,       "16x16"?: String,       "32x32"?: String    |},     displayName?: String,     accountType?: String,     name?: String,     self?: String,     active?: Boolean,     timeZone?: String,     key?: String  |},   created?: String,   self?: String,   id?: String,   mimeType?: String,   content?: String,   _?: Any}>
+

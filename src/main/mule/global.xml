@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:email="http://www.mulesoft.org/schema/mule/email"
+	xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
+	xmlns:jira="http://www.mulesoft.org/schema/mule/jira" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd 
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/jira http://www.mulesoft.org/schema/mule/jira/current/mule-jira.xsd">
+	<jira:config name="Jira_Connector_Config" doc:name="Jira Connector Config" doc:id="8a535e58-764f-403c-b766-02ee95a16750" >
+		<jira:basic-auth-connection username="${mail2jira-api.jira.username}" password="${mail2jira-api.jira.token}" baseUri="${mail2jira-api.jira.baseuri}" />
+	</jira:config>
+
+	<email:imap-config name="Email_IMAP" doc:name="Email IMAP" doc:id="5565648a-a609-48b8-bac0-f6897ff927f7" >
+		<email:imaps-connection host="${mail2jira-api.email.host}" user="${mail2jira-api.email.user}" password="${mail2jira-api.email.password}" port="${mail2jira-api.email.port}">
+			<tls:context >
+				<tls:trust-store insecure="true" />
+			</tls:context>
+		</email:imaps-connection>
+	</email:imap-config>
+	<configuration-properties doc:name="Configuration properties" doc:id="3f93de7f-1269-479b-ba11-c5ff02cb52bb" file="config\config.yaml" />
+	<configuration-properties doc:name="Configuration properties" doc:id="f32e985c-6e5e-469d-a56e-ea2d2e5d3486" file="config\config-${mule.env}.yaml" />
+	<configuration doc:name="Configuration" doc:id="e3971fca-a107-4c6a-94f6-deacf401391a" defaultErrorHandler-ref="Error_Handler" />
+	
+</mule>

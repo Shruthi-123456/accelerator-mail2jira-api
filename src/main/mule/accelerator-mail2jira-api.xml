@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:jira="http://www.mulesoft.org/schema/mule/jira"
+	xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
+	xmlns:email="http://www.mulesoft.org/schema/mule/email" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd
+http://www.mulesoft.org/schema/mule/jira http://www.mulesoft.org/schema/mule/jira/current/mule-jira.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	
+	<flow name="accelerator-mail2jira-apiFlow" doc:id="1172f776-894b-4153-ad5e-efe3b1b66824" >
+		<email:listener-imap doc:name="On New Email - IMAP" doc:id="eded273e-5d00-4b08-90ac-349493a8d895" config-ref="Email_IMAP">
+			<scheduling-strategy >
+				<fixed-frequency frequency="1" timeUnit="MINUTES"/>
+			</scheduling-strategy>
+		</email:listener-imap>
+		<logger level="INFO" doc:name="start-log" doc:id="2e2c6f73-4e98-4807-8fb2-82fb70bcaac3" message="accelerator-mail2jira-api flow started"/>
+		<ee:transform doc:name="inputData and Attributes" doc:id="4dc792e0-9a50-4717-9510-a3ffcc049d15" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="inputData" ><![CDATA[%dw 2.0
+output application/java
+---
+payload]]></ee:set-variable>
+				<ee:set-variable variableName="attributes" ><![CDATA[%dw 2.0
+output application/java
+---
+attributes]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="Flow Ref to jira-issue-creation" doc:id="32290dae-d41e-4fae-93e4-b6ca18184800" name="jira-issue-creation"/>
+		<choice doc:name="Choice" doc:id="4d55a7c7-d40f-4216-ab7e-fc3237f5030c" >
+			<when expression="#[sizeOf(vars.inputData.attachments) &gt; 0]">
+				<flow-ref doc:name="Flow Ref to jira-attachments" doc:id="0831409a-1fea-44f8-9750-e948c6a68fbe" name="jira-attachments"/>
+			</when>
+		</choice>
+		<email:move-to-folder targetFolder="PROCESSED" emailId="#[vars.attributes.id]" doc:name="Move to processed folder" doc:id="c4275598-b84f-4327-b0a3-15669ad82802" config-ref="Email_IMAP" />
+		<logger level="INFO" doc:name="end-log" doc:id="7f20b84e-c24d-4be3-be8d-f361a6512b05" message="accelerator-mail2jira-api flow started"/>
+	</flow>
+</mule>

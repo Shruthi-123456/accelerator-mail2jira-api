@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:email="http://www.mulesoft.org/schema/mule/email" xmlns:jira="http://www.mulesoft.org/schema/mule/jira"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/jira http://www.mulesoft.org/schema/mule/jira/current/mule-jira.xsd
+http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd">
+	
+	<sub-flow name="jira-issue-creation" doc:id="6be71d61-238d-4ded-b3c9-6ce7333efd8e" >
+		<logger level="INFO" doc:name="start-log" doc:id="fc47caae-82b1-4ce2-941d-189263adbe14" message="Started jira issue creation flow"/>
+		<ee:transform doc:name="create issue payload" doc:id="0cb50eb5-2930-4d6e-aa06-25f14c69f50d" >
+			<ee:message >
+				<ee:set-payload resource="dwl/create_issue.dwl" />
+			</ee:message>
+		</ee:transform>
+		<try doc:name="Try" doc:id="5b8aa9b6-06cd-4e64-bf3d-b29f7e21ad81" >
+			<jira:create-rest-api3-issue doc:name="Create Issue" doc:id="a90a6776-86bc-427c-91f5-ac9fcc30ed01" config-ref="Jira_Connector_Config" target="issueResponse"/>
+			<error-handler >
+				<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="18b85d5b-663e-44ce-997d-b1d12c7eb2d7" type="JIRA:BAD_REQUEST, JIRA:CLIENT_ERROR, JIRA:CONNECTIVITY, JIRA:INTERNAL_SERVER_ERROR, JIRA:NOT_ACCEPTABLE, JIRA:NOT_FOUND, JIRA:RETRY_EXHAUSTED, JIRA:SERVER_ERROR, JIRA:SERVICE_UNAVAILABLE, JIRA:TIMEOUT, JIRA:TOO_MANY_REQUESTS, JIRA:UNAUTHORIZED, JIRA:UNSUPPORTED_MEDIA_TYPE">
+					<email:move-to-folder targetFolder="FAILED" emailId="#[vars.attributes.id]" doc:name="Move to failed folder" doc:id="5bc28536-69d6-444a-b507-270118a95824" config-ref="Email_IMAP" />
+					<logger level="ERROR" doc:name="error-log" doc:id="09a9cd60-20a7-458c-a08e-de484fce5fe2" message='#[output application/json&#10;---&#10;{&#10;  "status": "Failed",&#10;  "message": "Issue was not created successfully and mail moved to failed folder.",&#10;  "email": {&#10;    "from": vars.attributes.headers.From,&#10;    "subject": vars.attributes.subject&#10;  },&#10;  "severity": "ERROR"&#10;}]' />
+				</on-error-propagate>
+			</error-handler>
+		</try>
+		<logger level="INFO" doc:name="end-log" doc:id="5b49d176-d40d-444e-8119-462172e6c4ec" message="Started jira issue creation flow"/>
+	</sub-flow>
+	<sub-flow name="jira-attachments" doc:id="b43502f2-5291-448b-a896-de9c2ada2e0a" >
+		<logger level="INFO" doc:name="start-log" doc:id="7135068c-dee7-4378-a099-089a93202953" message="Started jira attactments flow" />
+		<ee:transform doc:name="Map Attachments to List" doc:id="2db01863-01d4-4879-b8d4-c25150311eb2">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/java
+---
+entriesOf(vars.inputData.attachments) map (item) -> {
+  filename: item.key,
+  content: item.value
+}
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<foreach doc:name="For Each" doc:id="914b3c84-43eb-430f-85fa-6299897826f4" >
+			<ee:transform doc:name="Attachment Payload and Filename" doc:id="2916baeb-bb48-4b1e-97fd-b4036341519c">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/octet-stream
+---
+payload.content]]></ee:set-payload>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="fileName"><![CDATA[payload.filename]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+			<try doc:name="Try" doc:id="0a7c079e-c402-4316-95df-e86b94b6972c">
+			<jira:create-rest-api3-issue-attachments-by-issue-id-or-key doc:name="Upload Attachment" doc:id="37058cdf-8d59-4131-bc96-e91c2144b522" config-ref="Jira_Connector_Config" fileName="#[vars.fileName]" issueIdOrKey='#[vars.issueResponse.key]' />
+				<error-handler>
+				<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="a60d977b-9bf5-4601-afbc-20eb39178079">
+					<logger level="ERROR" doc:name="error-log" doc:id="b99d5681-d8e1-49a5-8992-f09ad38717ad" message='#[output application/json&#10;---&#10;{&#10;  "status": "Attachment Upload Failed",&#10;  "message": "Issue created successfully and mail moved to processed folder, but failed to add attachments.",&#10;  "email": {&#10;    "from": vars.attributes.headers.From,&#10;    "subject": vars.attributes.subject&#10;  },&#10;  "issueId": vars.issueResponse.key,&#10;  "severity": "ERROR"&#10;}]' />
+				</on-error-continue>
+			</error-handler>
+		</try>
+		</foreach>
+		<logger level="INFO" doc:name="end-log" doc:id="bb345a2a-1d51-45e3-8b9f-55333882176e" message="Ended jira attactments flow" />
+	</sub-flow>
+</mule>

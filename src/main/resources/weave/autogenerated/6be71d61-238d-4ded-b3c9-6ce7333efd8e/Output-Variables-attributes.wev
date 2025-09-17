@@ -1,0 +1,16 @@
+%dw 2.0
+
+type auto_6be71d61_238d_4ded_b3c9_6ce7333efd8e_Output_Variables_attributes = {|
+  number: Number, 
+  fromAddresses: Array<String>, 
+  toAddresses: Array<String>, 
+  ccAddresses: Array<String>, 
+  bccAddresses: Array<String>, 
+  replyToAddresses: Array<String>, 
+  headers: { _?: String }, 
+  subject: String, 
+  receivedDate?: DateTime {"typeId": "java.time.LocalDateTime"}, 
+  sentDate?: DateTime {"typeId": "java.time.LocalDateTime"}
+|} {"typeAlias": "BaseEmailAttributes",
+"typeId": "org.mule.extension.email.api.attributes.BaseEmailAttributes"}
+
